@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Admin — Produtos{% endblock %}
+{% block content %}
+<h1>Admin — Produtos rastreados</h1>
+<p class="meta">Visão pública em <a href="/public/">/public/</a></p>
+
+{% if not categories and not products %}
+<p class="empty">Nenhum produto ainda. Rode <code>python -m comparador track</code> primeiro.</p>
+{% else %}
+  {% if q %}
+    <table class="products">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th class="num">Listings</th>
+          <th class="num">Menor preço</th>
+          <th>Loja</th>
+          <th>Atualizado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td><a href="/admin/product/{{ p.id }}">{{ p.display_name }}</a></td>
+          <td class="num">{{ p.listing_count }}</td>
+          <td class="num price">
+            {% if p.best_price %}R$ {{ "%.2f"|format(p.best_price) }}{% else %}—{% endif %}
+          </td>
+          <td>
+            {% if p.best_site %}
+              <span class="site-badge site-{{ p.best_site }}">{{ p.best_site }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td class="date">{{ p.last_updated[:16].replace('T', ' ') if p.last_updated else "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="tabs">
+      {% for cat in categories.keys() %}
+        <button class="tab-link {% if loop.first %}active{% endif %}" onclick="openAdminTab(event, 'admin-tab-{{ loop.index }}')">{{ cat }}</button>
+      {% endfor %}
+    </div>
+
+    {% for cat, prods in categories.items() %}
+    <div id="admin-tab-{{ loop.index }}" class="tab-content {% if loop.first %}active{% endif %}">
+      <table class="products">
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th class="num">Listings</th>
+            <th class="num">Menor preço</th>
+            <th>Loja</th>
+            <th>Atualizado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in prods %}
+          <tr>
+            <td><a href="/admin/product/{{ p.id }}">{{ p.display_name }}</a></td>
+            <td class="num">{{ p.listing_count }}</td>
+            <td class="num price">
+              {% if p.best_price %}R$ {{ "%.2f"|format(p.best_price) }}{% else %}—{% endif %}
+            </td>
+            <td>
+              {% if p.best_site %}
+                <span class="site-badge site-{{ p.best_site }}">{{ p.best_site }}</span>
+              {% else %}—{% endif %}
+            </td>
+            <td class="date">{{ p.last_updated[:16].replace('T', ' ') if p.last_updated else "—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endfor %}
+
+    <script>
+    function openAdminTab(evt, tabId) {
+      var i, tabcontent, tablinks;
+      tabcontent = document.getElementsByClassName("tab-content");
+      for (i = 0; i < tabcontent.length; i++) {
+        tabcontent[i].classList.remove("active");
+      }
+      tablinks = document.getElementsByClassName("tab-link");
+      for (i = 0; i < tablinks.length; i++) {
+        tablinks[i].classList.remove("active");
+      }
+      document.getElementById(tabId).classList.add("active");
+      evt.currentTarget.classList.add("active");
+    }
+    </script>
+  {% endif %}
+{% endif %}
+{% endblock %}

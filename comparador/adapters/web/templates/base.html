@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Comparador de Preços{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <a href="/public/" class="logo">Comparador de Preços</a>
+  <div class="header-right">
+    <form action="{% if is_admin %}/admin/{% else %}/public/{% endif %}" method="get" class="search-form">
+      <input type="search" name="q" placeholder="Pesquisar produto..." value="{{ q or '' }}">
+      <button type="submit">🔍</button>
+    </form>
+    <nav class="topnav">
+      {% if is_admin %}
+        <a href="/admin/">Admin</a>
+        <a href="/admin/logout" class="logout">Sair</a>
+      {% else %}
+        <a href="/admin/login">Entrar</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>
